@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Secure API Key Authentication System</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+      margin: 0;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    .content {
+      padding: 30px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e1e8ed;
+      border-radius: 6px;
+      font-size: 16px;
+      transition: border-color 0.3s;
+      box-sizing: border-box;
+    }
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: #3498db;
+    }
+    button {
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+      border: none;
+      color: white;
+      cursor: pointer;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      transition: transform 0.2s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+    }
+    .api-keys {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+    .api-keys h3 {
+      margin-top: 0;
+      color: #2c3e50;
+    }
+    .key-item {
+      background: white;
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 4px;
+      border-left: 4px solid #3498db;
+      font-family: monospace;
+      font-size: 14px;
+    }
+    .response-section {
+      margin-top: 30px;
+    }
+    .response-box {
+      background: #2c3e50;
+      color: #ecf0f1;
+      padding: 20px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      white-space: pre-wrap;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .status-success {
+      border-left: 4px solid #27ae60;
+    }
+    .status-error {
+      border-left: 4px solid #e74c3c;
+    }
+    .method-buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .method-btn {
+      padding: 8px 16px;
+      border: 2px solid #3498db;
+      background: white;
+      color: #3498db;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .method-btn.active {
+      background: #3498db;
+      color: white;
+    }
+    .method-btn:hover {
+      background: #3498db;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>🔐 Secure API Key Authentication System</h1>
+      <p>Test the enhanced API with Authorization Bearer tokens</p>
+    </div>
+
+    <div class="content">
+      <div class="api-keys">
+        <h3>📋 Available API Keys for Testing:</h3>
+        <div class="key-item">sk_test_1234567890abcdef (Test User - Developer)</div>
+        <div class="key-item">sk_live_abcdef1234567890 (Live User - Admin)</div>
+        <div class="key-item">sk_prod_9876543210fedcba (Production User - User)</div>
+      </div>
+
+      <form id="apiForm">
+        <div class="form-group">
+          <label for="apiKey">🔑 API Key:</label>
+          <input type="text" id="apiKey" placeholder="Enter your API key (e.g., sk_test_1234567890abcdef)" required />
+        </div>
+
+        <div class="form-group">
+          <label for="httpMethod">🌐 HTTP Method:</label>
+          <select id="httpMethod">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="PUT">PUT</option>
+            <option value="DELETE">DELETE</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="endpoint">📍 Endpoint:</label>
+          <select id="endpoint">
+            <option value="/api">/api (Welcome)</option>
+            <option value="/api/users">/api/users (User Profile)</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="requestBodyGroup" style="display: none;">
+          <label for="requestBody">📝 Request Body (JSON):</label>
+          <textarea id="requestBody" rows="4" placeholder='{"name": "test", "value": "data"}' style="width: 100%; padding: 12px; border: 2px solid #e1e8ed; border-radius: 6px; font-family: monospace; box-sizing: border-box;"></textarea>
+        </div>
+
+        <button type="submit">🚀 Send Request</button>
+      </form>
+
+      <div class="response-section">
+        <h3>📤 Response:</h3>
+        <div id="responseBox" class="response-box">Ready to test API requests...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('apiForm');
+    const responseBox = document.getElementById('responseBox');
+    const httpMethod = document.getElementById('httpMethod');
+    const requestBodyGroup = document.getElementById('requestBodyGroup');
+    const requestBody = document.getElementById('requestBody');
+
+    // Show/hide request body based on HTTP method
+    httpMethod.addEventListener('change', function() {
+      if (this.value === 'POST' || this.value === 'PUT') {
+        requestBodyGroup.style.display = 'block';
+      } else {
+        requestBodyGroup.style.display = 'none';
+      }
+    });
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const apiKey = document.getElementById('apiKey').value.trim();
+      const method = httpMethod.value;
+      const endpoint = document.getElementById('endpoint').value;
+      
+      if (!apiKey) {
+        responseBox.textContent = 'Error: Please enter an API key';
+        responseBox.className = 'response-box status-error';
+        return;
+      }
+
+      // Prepare request options
+      const requestOptions = {
+        method: method,
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json'
+        }
+      };
+
+      // Add body for POST/PUT requests
+      if ((method === 'POST' || method === 'PUT') && requestBody.value.trim()) {
+        try {
+          requestOptions.body = requestBody.value.trim();
+        } catch (error) {
+          responseBox.textContent = 'Error: Invalid JSON in request body';
+          responseBox.className = 'response-box status-error';
+          return;
+        }
+      }
+
+      // Show loading state
+      responseBox.textContent = '🔄 Sending request...';
+      responseBox.className = 'response-box';
+
+      // Make the request
+      fetch(`http://localhost/rest-api-key-system/api/index.php${endpoint}`, requestOptions)
+        .then(res => {
+          const status = res.status;
+          return res.json().then(data => ({ status, data }));
+        })
+        .then(({ status, data }) => {
+          const response = {
+            status: status,
+            statusText: status === 200 ? 'OK' : status === 401 ? 'Unauthorized' : status === 403 ? 'Forbidden' : 'Error',
+            data: data,
+            timestamp: new Date().toISOString()
+          };
+          
+          responseBox.textContent = JSON.stringify(response, null, 2);
+          responseBox.className = `response-box ${status >= 200 && status < 300 ? 'status-success' : 'status-error'}`;
+        })
+        .catch(err => {
+          responseBox.textContent = `❌ Error: ${err.message}`;
+          responseBox.className = 'response-box status-error';
+        });
+    });
+
+    // Auto-fill with a test key for convenience
+    document.getElementById('apiKey').value = 'sk_test_1234567890abcdef';
+  </script>
+
+</body>
+</html>
